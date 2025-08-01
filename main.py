@@ -1,4 +1,6 @@
+import sys
 import argparse
+from pathlib import Path
 from src.parser import CSVParser
 
 
@@ -14,10 +16,26 @@ def main():
     parser.add_argument(
         "-v", "--verbose", action="store_true", help="Enable verbose output"
     )
-    parser.add_argument("--head", help="display the head of the csv file")
-    parser.add_argument("--tail", help="display the tail of the csv file")
+    parser.add_argument(
+        "--head", type=int, metavar="N", help="display the first N rows of the csv file"
+    )
+    parser.add_argument(
+        "--tail", type=int, metavar="N", help="display the last N rows of the csv file"
+    )
 
     args = parser.parse_args()
+
+    if not Path(args.input_file).exists():
+        print(f"Error: File '{args.input_file}' does not exist")
+        sys.exit(1)
+
+    if args.head is not None and args.head < 1:
+        print("Error: --head value must be positive")
+        sys.exit(1)
+
+    if args.tail is not None and args.tail < 1:
+        print("Error: --tail value must be positive")
+        sys.exit(1)
 
     csv_parser = CSVParser(
         input_file=args.input_file,
